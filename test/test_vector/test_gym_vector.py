@@ -1,6 +1,5 @@
-from test.env_versions import simple_spread
-
 import copy
+from test.env_versions import simple_spread
 
 import gymnasium
 import numpy as np

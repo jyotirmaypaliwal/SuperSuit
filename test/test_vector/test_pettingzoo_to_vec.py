@@ -1,6 +1,5 @@
-from test.env_versions import knights_archers_zombies, simple_spread
-
 import copy
+from test.env_versions import knights_archers_zombies, simple_spread
 
 import numpy as np
 import pytest

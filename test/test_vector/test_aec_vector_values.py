@@ -1,6 +1,5 @@
-from test.env_versions import knights_archers_zombies
-
 import random
+from test.env_versions import knights_archers_zombies
 
 import numpy as np
 from mpe2 import simple_world_comm_v3

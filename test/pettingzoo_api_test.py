@@ -4,10 +4,7 @@ import numpy as np
 import pytest
 from mpe2 import simple_push_v3, simple_world_comm_v3
 from mpe2.all_modules import mpe_environments
-from pettingzoo.butterfly import (
-    cooperative_pong_v6,
-    pistonball_v6,
-)
+from pettingzoo.butterfly import cooperative_pong_v6, pistonball_v6
 from pettingzoo.classic import connect_four_v3
 from pettingzoo.sisl import pursuit_v4
 from pettingzoo.test import api_test, parallel_api_test, seed_test
