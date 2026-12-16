@@ -12,13 +12,11 @@ def recursive_equal(info1, info2):
 
 
 def test_identical():
-    def env_fn():
-        return knights_archers_zombies.env()  # ,20)
-
     n_envs = 2
-    # single threaded
-    env1 = vectorize_aec_env_v0(knights_archers_zombies.env(), n_envs)
-    env2 = vectorize_aec_env_v0(knights_archers_zombies.env(), n_envs, num_cpus=1)
+    env1 = vectorize_aec_env_v0(knights_archers_zombies.env(max_cycles=8), n_envs)
+    env2 = vectorize_aec_env_v0(
+        knights_archers_zombies.env(max_cycles=8), n_envs, num_cpus=1
+    )
     env1.reset(seed=42)
     env2.reset(seed=42)
 
@@ -26,12 +24,11 @@ def test_identical():
         return [env1.action_space(agent).sample() for i in range(env1.num_envs)]
 
     envs_done = 0
-    for agent in env1.agent_iter(200000):
+    for agent in env1.agent_iter(256):
         assert env1.agent_selection == env2.agent_selection
-        agent = env1.agent_selection
         (
             obs1,
-            rew1,
+            _,
             agent_term1,
             agent_trunc1,
             env_term1,
@@ -41,7 +38,7 @@ def test_identical():
         ) = env1.last()
         (
             obs2,
-            rew2,
+            _,
             agent_term2,
             agent_trunc2,
             env_term2,
@@ -64,15 +61,8 @@ def test_identical():
         actions = policy(obs1, agent)
         env1.step(actions)
         env2.step(actions)
-        # env.envs[0].render()
-        for j in range(2):
-            # if agent_passes[j]:
-            #     print("pass")
-            if rew1[j] != 0:
-                print(j, agent, rew1, agent_term1[j], agent_trunc1[j])
-            if env_term1[j] or env_trunc1[j]:
-                print(j, "done")
-                envs_done += 1
-                if envs_done == n_envs + 1:
-                    print("test passed")
-                    return
+        np.testing.assert_array_equal(env1.envs_dones, env2.envs_dones)
+        envs_done += np.count_nonzero(env1.envs_dones)
+        if envs_done >= n_envs + 1:
+            break
+    assert envs_done >= n_envs + 1

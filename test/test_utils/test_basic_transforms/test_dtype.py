@@ -2,7 +2,11 @@ import numpy as np
 import pytest
 from gymnasium.spaces import Box
 
-from supersuit.utils.basic_transforms.dtype import change_observation, check_param
+from supersuit.utils.basic_transforms.dtype import (
+    change_obs_space,
+    change_observation,
+    check_param,
+)
 
 
 test_obs_space = Box(
@@ -21,3 +25,17 @@ def test_param_check():
 def test_change_observation():
     new_obs = change_observation(test_obs, test_obs_space, np.float32)
     assert new_obs.dtype == np.float32
+
+
+def test_unbounded_space_to_integer_dtype():
+    space = Box(low=-np.inf, high=np.inf, shape=(3,), dtype=np.float32)
+    integer_space = change_obs_space(space, np.int32)
+    observation = np.array([-np.inf, 1, np.inf], dtype=np.float32)
+
+    converted = change_observation(observation, space, np.int32)
+
+    limits = np.iinfo(np.int32)
+    np.testing.assert_array_equal(integer_space.low, limits.min)
+    np.testing.assert_array_equal(integer_space.high, limits.max)
+    np.testing.assert_array_equal(converted, [limits.min, 1, limits.max])
+    assert integer_space.contains(converted)
