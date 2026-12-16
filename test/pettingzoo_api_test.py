@@ -1,10 +1,11 @@
+from test.env_versions import knights_archers_zombies, simple_spread
+
 import numpy as np
 import pytest
-from mpe2 import simple_push_v3, simple_spread_v3, simple_world_comm_v3
+from mpe2 import simple_push_v3, simple_world_comm_v3
 from mpe2.all_modules import mpe_environments
 from pettingzoo.butterfly import (
     cooperative_pong_v6,
-    knights_archers_zombies_v10,
     pistonball_v6,
 )
 from pettingzoo.classic import connect_four_v3
@@ -36,12 +37,12 @@ sisl = list(sisl_environments.values())
 all = atari + butterfly + classic + mpe + sisl
 
 BUTTERFLY_MPE_CLASSIC = [
-    knights_archers_zombies_v10,
+    knights_archers_zombies,
     simple_push_v3,
     connect_four_v3,
-    simple_spread_v3,
+    simple_spread,
 ]
-BUTTERFLY_MPE = [knights_archers_zombies_v10, simple_push_v3, simple_spread_v3]
+BUTTERFLY_MPE = [knights_archers_zombies, simple_push_v3, simple_spread]
 
 
 @pytest.mark.parametrize("env_fn", atari + butterfly + mpe + sisl)
@@ -115,7 +116,7 @@ def test_color_reduction_parallel(env_fn):
     parallel_api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 @pytest.mark.parametrize(
     "wrapper_kwargs",
     [dict(x_size=5, y_size=10), dict(x_size=5, y_size=10, linear_interp=True)],
@@ -127,7 +128,7 @@ def test_resize_dtype(env_fn, wrapper_kwargs):
     api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 @pytest.mark.parametrize(
     "wrapper_kwargs",
     [dict(x_size=5, y_size=10), dict(x_size=5, y_size=10, linear_interp=True)],
@@ -158,7 +159,7 @@ def test_dtype_parallel(env_fn):
 
 @pytest.mark.parametrize("env_fn", atari + butterfly + classic + mpe + sisl)
 def test_flatten(env_fn):
-    env = supersuit.flatten_v0(knights_archers_zombies_v10.env())
+    env = supersuit.flatten_v0(knights_archers_zombies.env())
     api_test(env)
 
 
@@ -169,20 +170,20 @@ def test_flatten_parallel(env_fn):
     parallel_api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 def test_reshape(env_fn):
     env = supersuit.reshape_v0(env_fn.env(vector_state=False), (512 * 512, 3))
     api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 def test_reshape_parallel(env_fn):
     env = supersuit.reshape_v0(env_fn.parallel_env(vector_state=False), (512 * 512, 3))
     parallel_api_test(env)
 
 
 # MPE environment has infinite bounds for observation space (only environments with finite bounds can be passed to normalize_obs)
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 def test_normalize_obs(env_fn):
     env = supersuit.normalize_obs_v0(
         dtype_v0(env_fn.env(), np.float32), env_min=-1, env_max=5.0
@@ -190,7 +191,7 @@ def test_normalize_obs(env_fn):
     api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 def test_normalize_obs_parallel(env_fn):
     env = supersuit.normalize_obs_v0(
         dtype_v0(env_fn.parallel_env(), np.float32), env_min=-1, env_max=5.0
@@ -225,14 +226,14 @@ def test_black_death_parallel(env_fn):
     parallel_api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 @pytest.mark.parametrize("env_kwargs", [dict(type_only=True), dict(type_only=False)])
 def test_agent_indicator(env_fn, env_kwargs):
     env = supersuit.agent_indicator_v0(env_fn.env(), **env_kwargs)
     api_test(env)
 
 
-@pytest.mark.parametrize("env_fn", [knights_archers_zombies_v10])
+@pytest.mark.parametrize("env_fn", [knights_archers_zombies])
 @pytest.mark.parametrize("env_kwargs", [dict(type_only=True), dict(type_only=False)])
 def test_agent_indicator_parallel(env_fn, env_kwargs):
     env = supersuit.agent_indicator_v0(env_fn.parallel_env(), **env_kwargs)
@@ -390,11 +391,11 @@ def test_delay_observations_parallel(env_fn):
 
 @pytest.mark.parametrize("env_fn", atari + butterfly + classic + mpe + sisl)
 def test_max_observation(env_fn):
-    env = supersuit.max_observation_v0(knights_archers_zombies_v10.env(), 3)
+    env = supersuit.max_observation_v0(knights_archers_zombies.env(), 3)
     api_test(env)
 
 
 @pytest.mark.parametrize("env_fn", atari + butterfly + mpe + sisl)
 def test_max_observation_parallel(env_fn):
-    env = supersuit.max_observation_v0(knights_archers_zombies_v10.parallel_env(), 3)
+    env = supersuit.max_observation_v0(knights_archers_zombies.parallel_env(), 3)
     parallel_api_test(env)
